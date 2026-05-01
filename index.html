@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإمتحان النموذجي لمادة تطبيقات الحاسوب</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #070b14;
+            --glass-bg: rgba(17, 34, 64, 0.6);
+            --glass-border: rgba(100, 149, 237, 0.2);
+            --btn-grad-top: #2563eb;
+            --btn-grad-bottom: #1d4ed8;
+            --btn-shadow: #1e3a8a;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --correct-grad: #10b981;
+            --correct-shadow: #047857;
+            --wrong-grad: #ef4444;
+            --wrong-shadow: #b91c1c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(15, 40, 90, 0.8) 0px, transparent 60%),
+                radial-gradient(at 100% 100%, rgba(5, 15, 30, 0.9) 0px, transparent 60%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            padding: 25px 20px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 30px 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hidden { display: none !important; }
+
+        /* --- نصوص وزخارف الشاشة الرئيسية --- */
+        #home-screen {
+            flex: 1;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .main-title {
+            font-size: 26px;
+            font-weight: 900;
+            margin-bottom: 8px;
+            line-height: 1.4;
+            color: #ffffff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+            min-height: 80px; /* لتجنب القفز أثناء تأثير الكتابة */
+        }
+
+        .author-subtitle {
+            font-size: 15px;
+            color: #60a5fa;
+            margin-bottom: 50px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .lectures-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+        }
+
+        /* --- تصميم الأزرار 3D الفخمة --- */
+        .btn {
+            background: linear-gradient(145deg, var(--btn-grad-top), var(--btn-grad-bottom));
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 18px;
+            border-radius: 14px;
+            font-size: 19px;
+            font-weight: 900;
+            cursor: pointer;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.4);
+            box-shadow: 0 6px 0 var(--btn-shadow), 0 12px 20px rgba(0,0,0,0.4);
+            transition: all 0.15s ease;
+            position: relative;
+        }
+
+        .btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 var(--btn-shadow), 0 4px 10px rgba(0,0,0,0.4);
+        }
+
+        .btn-outline {
+            background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(0,0,0,0.2));
+            border: 1px solid #3b82f6;
+            box-shadow: 0 6px 0 #1e3a8a, 0 10px 15px rgba(0,0,0,0.3);
+        }
+
+        /* --- شاشة الإمتحان --- */
+        #quiz-screen {
+            flex: 1;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .header h2 {
+            font-size: 20px;
+            font-weight: 900;
+            color: #60a5fa;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .score-board, .progress-board {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 800;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .score-board span { color: #34d399; }
+        .progress-board span { color: #60a5fa; }
+
+        .question-text {
+            font-size: 19px;
+            font-weight: 800;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.4);
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .option-btn {
+            background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(0,0,0,0.3));
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 800;
+            text-align: right;
+            line-height: 1.5;
+            cursor: pointer;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.4);
+            transition: all 0.15s ease;
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 rgba(0,0,0,0.4);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(145deg, var(--correct-grad), #059669);
+            border-color: #059669;
+            color: #fff;
+            box-shadow: 0 5px 0 var(--correct-shadow);
+        }
+
+        .option-btn.wrong {
+            background: linear-gradient(145deg, var(--wrong-grad), #dc2626);
+            border-color: #dc2626;
+            color: #fff;
+            box-shadow: 0 5px 0 var(--wrong-shadow);
+            animation: shake 0.4s;
+        }
+
+        .feedback-card {
+            margin-top: 25px;
+            padding: 18px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.6);
+            border-right: 4px solid #3b82f6;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .feedback-card h4 { margin-bottom: 8px; font-weight: 900; font-size: 18px; }
+        .feedback-card.success h4 { color: #34d399; }
+        .feedback-card.error h4 { color: #f87171; }
+        
+        .feedback-text {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        .bottom-controls {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+        }
+        .bottom-controls .btn { flex: 1; padding: 16px; font-size: 16px; }
+
+        /* --- شاشة النتيجة --- */
+        #result-screen {
+            justify-content: center;
+            text-align: center;
+        }
+        .final-score {
+            font-size: 55px;
+            color: #34d399;
+            margin: 25px 0;
+            font-weight: 900;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div id="home-screen" class="glass-card">
+        <h1 id="main-title" class="main-title"></h1>
+        <p class="author-subtitle">تم الإنشاء بواسطة علي رزاق</p>
+        
+        <div class="lectures-grid">
+            <button class="btn" onclick="startQuiz('lec1')">المُحاضرة الأولى</button>
+            <button class="btn" onclick="startQuiz('lec2')">المُحاضرة الثانية</button>
+            <button class="btn" onclick="startQuiz('lec3')">المُحاضرة الثالثة</button>
+        </div>
+    </div>
+
+    <div id="quiz-screen" class="glass-card hidden">
+        <div class="header">
+            <h2 id="lecture-title">المحاضرة</h2>
+            <div class="progress-board">سؤال: <span id="question-counter">1/25</span></div>
+            <div class="score-board">الدرجة: <span id="score-counter">0</span></div>
+        </div>
+
+        <div class="question-container">
+            <h3 id="question-text" class="question-text"></h3>
+            <div id="options-container" class="options-grid"></div>
+        </div>
+
+        <div id="feedback-container" class="feedback-card hidden">
+            <h4 id="feedback-title"></h4>
+            <p id="feedback-text" class="feedback-text"></p>
+        </div>
+
+        <div class="bottom-controls">
+            <button class="btn btn-outline" onclick="goHome()">رجوع للرئيسية</button>
+            <button id="next-btn" class="btn hidden" onclick="nextQuestion()">السؤال التالي</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="glass-card hidden">
+        <h2 class="main-title">اكتمل الإمتحان</h2>
+        <p class="author-subtitle">نتيجتك النهائية في هذا الاختبار:</p>
+        <div id="final-score-text" class="final-score">0 / 25</div>
+        <button class="btn" style="width: 100%; margin-top: 20px;" onclick="goHome()">العودة للشاشة الرئيسية</button>
+    </div>
+
+</div>
+
+<script>
+    // تأثير الكتابة التلقائية للشاشة الرئيسية
+    const titleText = "الإمتحان النموذجي لمادة تطبيقات الحاسوب نظري";
+    let titleIdx = 0;
+    function typeWriter() {
+        if (titleIdx < titleText.length) {
+            document.getElementById("main-title").innerHTML += titleText.charAt(titleIdx);
+            titleIdx++;
+            setTimeout(typeWriter, 40);
+        }
+    }
+    // تشغيل التأثير عند تحميل الصفحة
+    window.onload = typeWriter;
+
+    // قاعدة بيانات الأسئلة المُعدلة حسب طلبك
+    const allQuestions = {
+        lec1: [
+            { "question": "ما هو المعيار القياسي المتبع في ترتيب مفاتيح لوحة المفاتيح (Keyboard) الحديثة والذي يشير إلى الحروف الستة الأولى في الصف العلوي؟", "answerOptions": [ { "text": "معيار QWERTY", "rationale": "يعتبر QWERTY هو المعيار القياسي العالمي لتوزيع الأحرف في لوحات المفاتيح الإنجليزية المعتمدة في أغلب الأنظمة الحديثة.", "isCorrect": true }, { "text": "معيار ASDFGH", "rationale": "هذا الترتيب يمثل أحرف صف الارتكاز وليس المعيار القياسي لاسم اللوحة.", "isCorrect": false }, { "text": "معيار AZERTY", "rationale": "هذا المعيار يستخدم في الدول الناطقة بالفرنسية، وليس هو المعيار القياسي المذكور في المنهج.", "isCorrect": false }, { "text": "معيار ABCD", "rationale": "لم يتم ترتيب لوحة المفاتيح أبجدياً لتجنب تشابك الأذرع الميكانيكية في الآلات الكاتبة القديمة.", "isCorrect": false } ] },
+            { "question": "أي من المفاتيح التالية تُصنف ضمن مفاتيح التحكم (Control Keys) وتُستخدم غالباً بالاندماج مع مفاتيح أخرى لأداء إجراءات معينة؟", "answerOptions": [ { "text": "مفاتيح Ctrl و Alt", "rationale": "هذه المفاتيح تُعد من مفاتيح التحكم الأساسية التي لا تؤدي وظيفة بمفردها عادةً، بل تُدمج مع غيرها للتحكم بالنظام.", "isCorrect": true }, { "text": "مفاتيح F1 و F2", "rationale": "هذه تُصنف ضمن مفاتيح الوظائف (Function Keys) وليس التحكم.", "isCorrect": false }, { "text": "مفاتيح Home و End", "rationale": "هذه تُصنف ضمن مفاتيح التنقل (Navigation Keys).", "isCorrect": false }, { "text": "مفاتيح الأحرف الأبجدية", "rationale": "هذه تُصنف ضمن مفاتيح الكتابة (Alphanumeric Keys).", "isCorrect": false } ] },
+            { "question": "ما هي الوظيفة الأساسية لمفاتيح الوظائف (Function Keys) الممتدة من F1 إلى F12 في لوحة المفاتيح؟", "answerOptions": [ { "text": "إجراء مهام محددة وتختلف وظيفتها من برنامج إلى آخر.", "rationale": "مفاتيح الوظائف صُممت لتقديم اختصارات سريعة لمهام تتغير طبيعتها حسب التطبيق المفتوح حالياً.", "isCorrect": true }, { "text": "التنقل في أنحاء المستندات وصفحات الويب حصراً.", "rationale": "هذه هي وظيفة مفاتيح التنقل (Navigation Keys) وليس مفاتيح الوظائف.", "isCorrect": false }, { "text": "إدخال البيانات الحرفية والرقمية والرموز.", "rationale": "هذه هي وظيفة مفاتيح الكتابة (الأبجدية الرقمية).", "isCorrect": false }, { "text": "تظليل النصوص والكلمات وحذفها.", "rationale": "عملية التظليل والحذف تتم باستخدام مفاتيح التنقل والتحرير مثل Shift و Delete.", "isCorrect": false } ] },
+            { "question": "لتظليل النصوص والتحكم بها في المستندات، يتم استخدام مفاتيح التنقل (Navigation Keys). أي من الخيارات التالية يُعد من ضمن هذه المفاتيح؟", "answerOptions": [ { "text": "مفاتيح Insert و Delete", "rationale": "هذه الأزرار تندرج تحت مفاتيح التنقل والتحرير، حيث تستخدم لإدراج النصوص أو حذفها والتنقل بينها.", "isCorrect": true }, { "text": "مفاتيح Esc و Windows", "rationale": "هذه المفاتيح تُصنف ضمن مفاتيح التحكم (Control Keys).", "isCorrect": false }, { "text": "مفاتيح Shift و Space", "rationale": "زر Space يعتبر من مفاتيح الكتابة، و Shift للتحكم.", "isCorrect": false }, { "text": "مفاتيح F5 و F6", "rationale": "هذه مفاتيح وظائف (Function Keys) وليست للتنقل.", "isCorrect": false } ] },
+            { "question": "إذا أردت الانتقال السريع في صفحات الويب أو المستندات الطويلة، فأي مجموعة من المفاتيح التالية هي الأنسب للاستخدام (Navigation Keys)؟", "answerOptions": [ { "text": "مفاتيح Page Up و Page Down", "rationale": "هذه المفاتيح مخصصة للتنقل السريع العمودي، حيث تقفز صفحة كاملة للأعلى أو للأسفل.", "isCorrect": true }, { "text": "مفاتيح Ctrl و Alt", "rationale": "هذه مفاتيح تحكم ولا تستخدم بمفردها للتنقل.", "isCorrect": false }, { "text": "مفاتيح الأحرف الأبجدية", "rationale": "هذه المفاتيح مخصصة للكتابة وإدخال النصوص وليس للتنقل.", "isCorrect": false }, { "text": "مفاتيح الأرقام الجانبية (Numeric Keypad)", "rationale": "مخصصة لإدخال الأرقام بسرعة وليست الخيار الأساسي للتنقل.", "isCorrect": false } ] },
+            { "question": "بمَ تتميز لوحة المفاتيح الرقمية (Numeric Keypad) الموجودة في لوحة المفاتيح القياسية؟", "answerOptions": [ { "text": "بأنها في متناول اليد لإدخال الأرقام بسرعة وتكون مجمعة معاً كآلة الجمع.", "rationale": "صُممت هذه اللوحة المستقلة لتسهيل وتسريع عمليات الإدخال الحسابية وجعلها أكثر كفاءة.", "isCorrect": true }, { "text": "بأنها تستخدم للتحكم في إضاءة الشاشة ومستوى الصوت.", "rationale": "هذه الوظائف تُسند عادةً لمفاتيح الوظائف المتعددة الوسائط.", "isCorrect": false }, { "text": "بأنها مخصصة لبرمجة الألعاب والتنقل فيها فقط.", "rationale": "رغم استخدامها في الألعاب أحياناً، إلا أن غرضها الأساسي هو إدخال الأرقام السريع.", "isCorrect": false }, { "text": "بأنها تعمل كبديل كامل لمفاتيح الوظائف F1-F12.", "rationale": "لوحة الأرقام لها وظيفة مختلفة تماماً عن مفاتيح الوظائف.", "isCorrect": false } ] },
+            { "question": "ما هو الفرق الرئيسي بين الذاكرة المخبأة (Cache Memory) وذاكرة الوصول العشوائي (RAM) حسب ما ذُكر في المنهج؟", "answerOptions": [ { "text": "الذاكرة المخبأة أصغر حجماً لكنها أسرع بعدة مرات من ذاكرة RAM، ولها تأثير كبير في تسريع أداء المعالج.", "rationale": "الذاكرة المخبأة تشبه RAM ولكنها أسرع جداً وأصغر حجماً وتستخدم لإنقاذ المعالج من بطء الذاكرة العشوائية.", "isCorrect": true }, { "text": "ذاكرة RAM دائمة لا تمحى بياناتها، بينما الذاكرة المخبأة تفقد بياناتها عند انقطاع التيار الكهربائي.", "rationale": "كلاهما ذواكر مؤقتة تفقد بياناتها بانقطاع الكهرباء.", "isCorrect": false }, { "text": "الذاكرة المخبأة تستخدم لتخزين نظام التشغيل بشكل كامل، بينما RAM تخزن التطبيقات المؤقتة فقط.", "rationale": "الذاكرة المخبأة أصغر من أن تستوعب نظام تشغيل كامل، دورها المعالجة السريعة للأوامر المتكررة.", "isCorrect": false }, { "text": "كلاهما متطابقان في السرعة والحجم، لكن الذاكرة المخبأة تتواجد داخل الشاشة وليس اللوحة الأم.", "rationale": "هذا وصف خاطئ تماماً لمكانها ووظيفتها.", "isCorrect": false } ] },
+            { "question": "ما هو الفرق الأساسي بين 'البيانات' (Data) و 'المعلومات' (Information) في علم الحاسوب؟", "answerOptions": [ { "text": "البيانات هي حقائق خام تفتقر للسياق، بينما المعلومات هي بيانات تمت معالجتها لتصبح ذات معنى.", "rationale": "البيانات تحتاج إلى معالجة وتحليل (مثل ترتيب الأرقام) لتتحول إلى معلومات ذات قيمة وفائدة تُتخذ بناءً عليها القرارات.", "isCorrect": true }, { "text": "البيانات تُستخدم لاتخاذ القرارات مباشرة، بينما المعلومات تحتاج إلى معالجة إضافية.", "rationale": "العكس هو الصحيح، فالمعلومات هي التي تستخدم لاتخاذ القرارات.", "isCorrect": false }, { "text": "البيانات تشمل البرمجيات، بينما المعلومات تشمل المكونات المادية.", "rationale": "هذا التفريق لا علاقة له بمفهومي البيانات والمعلومات.", "isCorrect": false }, { "text": "لا يوجد فرق بينهما، فكلاهما مصطلحات مترادفة لشيء واحد.", "rationale": "يوجد فرق جوهري، فالبيانات هي المدخلات والمعلومات هي المخرجات بعد المعالجة.", "isCorrect": false } ] },
+            { "question": "ضمن تطبيقات تقنية المعلومات والإلكترونيات والاتصالات (IECT)، ما هو المثال الأبرز لاستخدامها في مجال 'الرعاية الصحية'؟", "answerOptions": [ { "text": "الطب عن بُعد، أجهزة التشخيص، وأنظمة مراقبة المرضى.", "rationale": "التطبيقات الصحية لتقنية IECT أحدثت ثورة عبر توفير أجهزة تشخيص دقيقة وإمكانية متابعة المرضى إلكترونياً عن بعد.", "isCorrect": true }, { "text": "أنظمة النقل الذكية والشبكات الكهربائية وإدارة المدن.", "rationale": "هذه تمثل تطبيقات المدن الذكية وليس الرعاية الصحية.", "isCorrect": false }, { "text": "شبكات الهواتف المحمولة والاتصالات عبر الأقمار الصناعية.", "rationale": "هذه تمثل مجال الاتصالات البحت.", "isCorrect": false }, { "text": "الروبوتات، إنترنت الأشياء (IoT)، وأنظمة التحكم في العمليات.", "rationale": "هذه تندرج تحت مجال الأتمتة الصناعية.", "isCorrect": false } ] },
+            { "question": "بناءً على الفروق الجوهرية بين 'نظم التشغيل' و 'برامج التطبيقات'، أي عبارة تصف برامج التطبيقات بشكل دقيق؟", "answerOptions": [ { "text": "هي برامج صُممت لتنفيذ مهام محددة للمستخدم وغالباً ما تُقاس أحجامها بالميغابايت (MB).", "rationale": "التطبيقات مهامها محددة للمستخدم (كالكتابة أو التصميم) وأحجامها أصغر مقارنة بأنظمة التشغيل التي تدير النظام ككل.", "isCorrect": true }, { "text": "هي البرامج الأساسية التي تدير المكونات المادية للحاسوب وتوفر بيئة عمل للأنظمة الأخرى.", "rationale": "هذا تعريف نظام التشغيل وليس برنامج التطبيق.", "isCorrect": false }, { "text": "هي برامج تعمل تلقائياً مع بدء تشغيل الحاسوب ولا يمكن إيقافها إلا بإيقاف تشغيل الجهاز.", "rationale": "نظام التشغيل هو من يعمل بهذه الطريقة، التطبيقات تعمل حسب رغبة المستخدم.", "isCorrect": false }, { "text": "هي برامج يتم تطويرها باستخدام لغة الآلة حصراً وتكون أحجامها ضخمة جداً بالغيغابايت (GB).", "rationale": "البرامج التطبيقية تُطور بلغات عالية المستوى وغالباً تكون أقل حجماً من الأنظمة.", "isCorrect": false } ] },
+            { "question": "من حيث مبدأ العمل، كيف تعتمد برامج التطبيقات (Application Programs) على أنظمة التشغيل (Operating Systems)؟", "answerOptions": [ { "text": "برامج التطبيقات لا يمكنها العمل إلا في وجود بيئة يوفرها نظام التشغيل.", "rationale": "نظام التشغيل هو الأساس والمشغل الرئيسي الذي يوفر البيئة والموارد اللازمة لتشغيل أي برنامج تطبيقي.", "isCorrect": true }, { "text": "أنظمة التشغيل تعتمد على برامج التطبيقات لكي تعمل بشكل صحيح.", "rationale": "العكس هو الصحيح، نظام التشغيل يعمل حتى بدون تطبيقات.", "isCorrect": false }, { "text": "كلاهما يعمل بشكل مستقل تماماً عن الآخر ولا يوجد ارتباط بينهما.", "rationale": "الارتباط وثيق، حيث يعمل التطبيق كطبقة فوق نظام التشغيل.", "isCorrect": false }, { "text": "برامج التطبيقات هي التي تقوم بإدارة وتشغيل المكونات المادية للحاسوب مباشرة.", "rationale": "نظام التشغيل هو من يدير المكونات المادية وليس التطبيقات.", "isCorrect": false } ] },
+            { "question": "متى يبدأ عمل 'نظام التشغيل' ومتى يتوقف مقارنة بـ 'برامج التطبيقات'؟", "answerOptions": [ { "text": "يعمل نظام التشغيل مع بدء تشغيل الحاسوب ويقف بإيقافه، بينما تعمل التطبيقات عند حاجة المستخدم.", "rationale": "نظام التشغيل يمثل الروح الدائمة للحاسوب طوال فترة تشغيله، بينما التطبيقات تُفتح وتُغلق حسب رغبة وحاجة المستخدم.", "isCorrect": true }, { "text": "تعمل التطبيقات بشكل دائم من بدء التشغيل، بينما يعمل نظام التشغيل مؤقتاً عند الحاجة.", "rationale": "هذا الوصف معكوس تماماً لطبيعة عمل الحواسيب.", "isCorrect": false }, { "text": "كلاهما يعمل ويتوقف بناءً على رغبة المستخدم فقط.", "rationale": "نظام التشغيل لا يعتمد على رغبة المستخدم ليعمل، بل يجب أن يعمل ليعمل الحاسوب نفسه.", "isCorrect": false }, { "text": "نظام التشغيل يعمل فقط عند فتح تطبيق معين ويقف بإغلاقه.", "rationale": "نظام التشغيل يعمل بالخلفية دائماً لإبقاء الحاسوب قيد العمل.", "isCorrect": false } ] },
+            { "question": "ما هي الخاصية المميزة لـ 'ذاكرة القراءة فقط' (ROM) مقارنة بـ 'ذاكرة الوصول العشوائي' (RAM)؟", "answerOptions": [ { "text": "هي ذاكرة دائمة (Permanent Memory) توضع فيها المعلومة بتقنية جاهزة ولا تُمحى.", "rationale": "ROM هي ذاكرة دائمة تحتوي على التعليمات الأساسية للإقلاع، ولا تتغير أو تفقد محتوياتها بانقطاع التيار الكهربائي.", "isCorrect": true }, { "text": "هي ذاكرة مؤقتة تفقد جميع بياناتها عند إيقاف تشغيل الحاسوب.", "rationale": "هذه هي صفات ذاكرة RAM وليس ROM.", "isCorrect": false }, { "text": "هي أسرع بملايين المرات من RAM وتستخدم لتشغيل الألعاب.", "rationale": "RAM والذاكرة المخبأة (Cache) أسرع من ROM في التعامل مع البيانات الحالية.", "isCorrect": false }, { "text": "تستخدم لحفظ ملفات المستخدم الشخصية الدائمة مثل الصور ومقاطع الفيديو.", "rationale": "هذه وظيفة الذاكرة الثانوية (مثل القرص الصلب) وليس ذاكرة ROM الخاصة باللوحة الأم.", "isCorrect": false } ] },
+            { "question": "ماذا يعني الاختصار RAM في وحدات الذاكرة الرئيسية للحاسوب؟", "answerOptions": [ { "text": "Random Access Memory", "rationale": "يشير الاختصار إلى ذاكرة الوصول العشوائي، وهي الذاكرة المؤقتة التي تُخزن فيها البرامج قيد التشغيل لتسهيل وصول المعالج إليها.", "isCorrect": true }, { "text": "Read Access Memory", "rationale": "اختصار غير صحيح، حيث أن RAM تسمح بالقراءة والكتابة وليس القراءة فقط.", "isCorrect": false }, { "text": "Random Accept Memory", "rationale": "مصطلح غير موجود في علوم الحاسوب.", "isCorrect": false }, { "text": "Read And Memorize", "rationale": "مجرد تركيب كلمات لا يمت للمصطلح العلمي بصلة.", "isCorrect": false } ] },
+            { "question": "أي من القوائم التالية تُمثل جميعها 'وحدات ذاكرة ثانوية' (Secondary Memory Units)؟", "answerOptions": [ { "text": "القرص الصلب (Hard Disk)، القرص المضغوط (CD)، والفلاش ميموري (USB).", "rationale": "هذه الوسائط تعتبر ذاكرة ثانوية لأنها تُستخدم لتخزين البيانات والبرامج بشكل دائم ولا تُمسح بانقطاع التيار.", "isCorrect": true }, { "text": "ذاكرة RAM، ذاكرة ROM، والذاكرة المخبأة (Cache Memory).", "rationale": "هذه القائمة تمثل وحدات الذاكرة الرئيسية (المرتبطة باللوحة الأم والمعالج).", "isCorrect": false }, { "text": "المعالج الدقيق (CPU)، وحدة الحساب (ALU)، ووحدة السيطرة (CU).", "rationale": "هذه تمثل مكونات وحدة المعالجة المركزية وليس التخزين.", "isCorrect": false }, { "text": "الشاشة (Monitor)، الطابعة (Printer)، والسماعات (Speaker).", "rationale": "هذه تمثل وحدات الإخراج في الحاسوب.", "isCorrect": false } ] },
+            { "question": "داخل وحدة المعالجة المركزية (CPU)، ما هو الجزء المسؤول حصراً عن العمليات كالجمع والطرح والمقارنة المنطقية؟", "answerOptions": [ { "text": "وحدة الحساب والمنطق (ALU)", "rationale": "هذه الوحدة صُممت خصيصاً لتنفيذ كافة العمليات الرياضية والمنطقية واستخراج النتائج داخل المعالج.", "isCorrect": true }, { "text": "وحدة السيطرة (CU)", "rationale": "وحدة السيطرة تراقب وتوجه البيانات، لكنها لا تقوم بالعمليات الحسابية بنفسها.", "isCorrect": false }, { "text": "الذاكرة المخبأة (Cache Memory)", "rationale": "وظيفتها التخزين السريع للبيانات المتكررة وليس المعالجة الحسابية.", "isCorrect": false }, { "text": "النواقل (Buses)", "rationale": "النواقل هي ممرات لنقل البيانات وليست للمعالجة.", "isCorrect": false } ] },
+            { "question": "ما هي الوظيفة الأساسية لـ 'وحدة السيطرة' (Control Unit - CU) في وحدة المعالجة المركزية؟", "answerOptions": [ { "text": "مراقبة تنفيذ الأعمال، وتنسيق البيانات، وتوجيه الوحدات الأخرى.", "rationale": "وحدة السيطرة بمثابة المايسترو؛ فهي لا تعالج البيانات بنفسها بل تنظم وتتحكم في عمل جميع أجزاء الحاسوب الأخرى.", "isCorrect": true }, { "text": "خزن البيانات والبرامج بشكل دائم للحفاظ عليها من التلف.", "rationale": "هذه وظيفة وحدات التخزين الثانوي كالقرص الصلب.", "isCorrect": false }, { "text": "إجراء العمليات الحسابية المعقدة مثل القسمة والمقارنة الأكبر والأصغر.", "rationale": "هذه وظيفة وحدة الحساب والمنطق (ALU).", "isCorrect": false }, { "text": "عرض الرسوميات وواجهة المستخدم على الشاشة الخارجية.", "rationale": "هذه وظيفة بطاقة الرسوميات ووحدات الإخراج.", "isCorrect": false } ] },
+            { "question": "أين تقع 'الذاكرة المخبأة' (Cache Memory) وما هو دورها الأساسي؟", "answerOptions": [ { "text": "بين المعالج (CPU) والذاكرة العشوائية (RAM) لتوفير الوقت وسرعة الوصول للبيانات المتكررة.", "rationale": "الذاكرة المخبأة سريعة جداً وتستخدم كجسر احترافي لتقليل وقت انتظار المعالج للبيانات القادمة من RAM.", "isCorrect": true }, { "text": "داخل القرص الصلب لزيادة مساحته التخزينية للملفات الكبيرة.", "rationale": "لا علاقة للذاكرة المخبأة بزيادة مساحة القرص الصلب.", "isCorrect": false }, { "text": "في الشاشة لتحسين جودة الصورة وعرض الألوان.", "rationale": "هذه وظيفة الذاكرة الخاصة بكرت الشاشة (VRAM) وليس الذاكرة المخبأة للمعالج.", "isCorrect": false }, { "text": "بين لوحة المفاتيح واللوحة الأم لتسريع عملية الكتابة.", "rationale": "مكانها الصحيح مرتبط بالمعالج والذاكرة الرئيسية وليس أجهزة الإدخال.", "isCorrect": false } ] },
+            { "question": "ما هو المصطلح التقني الذي يُطلق على 'مجموعة الأسلاك الدقيقة' التي تربط وحدات الحاسوب لتمرير وتبادل المعلومات بينها؟", "answerOptions": [ { "text": "النواقل (Buses)", "rationale": "النواقل تمثل خطوط الاتصال الفيزيائية المطبوعة على اللوحة الأم والمخصصة لنقل البيانات بين المعالج والذاكرة والمنافذ.", "isCorrect": true }, { "text": "المسارات (Tracks)", "rationale": "تستخدم لوصف تقسيمات القرص الصلب وليس أسلاك التوصيل بين الوحدات.", "isCorrect": false }, { "text": "شبكة الإنترنت (Internet)", "rationale": "هي شبكة خارجية عالمية وليست المكون الداخلي لربط أجزاء الحاسوب.", "isCorrect": false }, { "text": "المنافذ (Ports)", "rationale": "المنافذ هي فتحات التوصيل للأجهزة الخارجية، وليست الأسلاك الدقيقة الناقلة للبيانات داخلياً.", "isCorrect": false } ] },
+            { "question": "أي من الأجهزة التالية يُصنف كـ 'وحدة إخراج' ويُستخدم لعرض المعلومات والصور على شاشة خارجية أكبر أو سبورة ذكية؟", "answerOptions": [ { "text": "عارض الفيديو (Video Projector)", "rationale": "عارض الفيديو (الداتاشو) يقوم باستقبال الإشارة من الحاسوب وإخراجها بشكل ضوئي مكبر على مساحات خارجية واسعة.", "isCorrect": true }, { "text": "الماسح الضوئي (Scanner)", "rationale": "الماسح الضوئي هو وحدة إدخال (يقوم بإدخال الصور الورقية للحاسوب).", "isCorrect": false }, { "text": "الميكروفون (Microphone)", "rationale": "الميكروفون هو وحدة إدخال للصوت.", "isCorrect": false }, { "text": "الشاشة العادية (Monitor)", "rationale": "الشاشة العادية وحدة إخراج لكنها لا تُستخدم لعرض المحتوى خارجياً على سبورة أو شاشة عرض ضخمة.", "isCorrect": false } ] },
+            { "question": "كيف يتم تعريف 'الحاسوب' برمجياً وإلكترونياً بناءً على مفاهيم أساسيات الحاسوب الواردة في المنهج؟", "answerOptions": [ { "text": "جهاز إلكتروني لمعالجة المعلومات أو البيانات لديه القدرة على التخزين والاسترجاع والمعالجة بسرعة فائقة.", "rationale": "هذا هو التعريف الشامل الدقيق، فهو يدمج بين المكون المادي (الإلكتروني) ووظيفته الأساسية (الاستقبال، المعالجة، التخزين).", "isCorrect": true }, { "text": "جهاز ميكانيكي مخصص فقط للعمليات الحسابية البسيطة مثل الجمع والطرح.", "rationale": "الحواسيب الحديثة إلكترونية وليست ميكانيكية، وقدراتها تتجاوز العمليات الحسابية البسيطة بكثير.", "isCorrect": false }, { "text": "برنامج حاسوبي معقد مصمم لإدارة شبكات الإنترنت والاتصالات.", "rationale": "هذا وصف للبرمجيات، بينما الحاسوب كجهاز يشمل المكونات المادية والبرمجية معاً.", "isCorrect": false }, { "text": "أداة ذكية لا تحتاج إلى مكونات مادية أو أنظمة تشغيل لتعمل.", "rationale": "لا يمكن لأي حاسوب أن يعمل بدون تضافر المكونات المادية وأنظمة التشغيل.", "isCorrect": false } ] },
+            { "question": "في مقارنة بين أنظمة 32-بت و 64-بت، ما هي الميزة الرئيسية لنظام 64-بت من حيث 'تعدد المهام' (Multitasking)؟", "answerOptions": [ { "text": "يتيح تعدد المهام بكفاءة وسلاسة مع إمكانية التبديل بين التطبيقات دون تأخير.", "rationale": "معمارية 64-بت تسمح بتخصيص مساحات ذاكرة هائلة ومعالجة كميات أكبر من البيانات دفعة واحدة، مما يمنع تعليق الجهاز عند فتح برامج متعددة.", "isCorrect": true }, { "text": "محدود جداً في التبديل بين التطبيقات مقارنة بنظام 32-بت.", "rationale": "العكس هو الصحيح، نظام 32-بت هو المحدود.", "isCorrect": false }, { "text": "لا يدعم تعدد المهام نهائياً ويسمح بفتح تطبيق واحد فقط.", "rationale": "معظم الأنظمة الحديثة (وحتى 32-بت) تدعم تعدد المهام، ولكن 64-بت أكثر كفاءة بأشواط.", "isCorrect": false }, { "text": "يقوم بتشغيل البرامج بصيغة 16-بت فقط لتوفير الطاقة.", "rationale": "معمارية 64-بت مصممة للأداء العالي ولا تقتصر على برامج 16-بت القديمة.", "isCorrect": false } ] },
+            { "question": "أي من الخيارات التالية يُعتبر مثالاً صريحاً على 'برنامج تطبيقي' (Application Program) صُمم لتنفيذ مهمة محددة للمستخدم؟", "answerOptions": [ { "text": "Microsoft Office", "rationale": "مايكروسوفت أوفيس عبارة عن حزمة برامج تطبيقية (مثل وورد وإكسل) مصممة لتلبية احتياجات المستخدم المكتبية، ولا تدير موارد الجهاز الأساسية.", "isCorrect": true }, { "text": "Microsoft Windows", "rationale": "ويندوز هو نظام تشغيل (OS) وليس برنامج تطبيقي.", "isCorrect": false }, { "text": "Linux", "rationale": "لينكس هو نظام تشغيل مفتوح المصدر.", "isCorrect": false }, { "text": "Android", "rationale": "أندرويد هو نظام تشغيل مخصص للهواتف الذكية والأجهزة اللوحية.", "isCorrect": false } ] },
+            { "question": "إلى ماذا يشير مصطلح تقنية المعلومات والإلكترونيات والاتصالات (IECT)؟", "answerOptions": [ { "text": "دمج تقنية المعلومات مع الأنظمة الإلكترونية والاتصالات لمعالجة البيانات ونقلها وتخزينها بكفاءة.", "rationale": "مصطلح IECT هو الأساس للأنظمة الرقمية الحديثة ويدمج بين المعلومات والإلكترونيات والاتصالات للوصول لأعلى كفاءة.", "isCorrect": true }, { "text": "نظام برمجي قديم يُستخدم لإدارة الشبكات المحلية السلكية فقط.", "rationale": "هذا لا يمثل المصطلح الشامل للتقنيات الحديثة.", "isCorrect": false }, { "text": "وحدة معالجة مركزية حديثة تعتمد على الألياف الضوئية بدلاً من الأسلاك النحاسية.", "rationale": "هذا جزء من مكونات مادية محددة وليس مصطلحاً لدمج التقنيات.", "isCorrect": false }, { "text": "نوع من أنواع الذواكر الثانوية السحابية المخصصة لحفظ الملفات الشخصية.", "rationale": "هذا مجرد خدمة تخزين وليس المصطلح الشامل IECT.", "isCorrect": false } ] }
+        ],
+        lec2: [
+            { "question": "متى أصدرت شركة مايكروسوفت نظام التشغيل ويندوز 7 (Windows 7) كإصدار تطويري ليقدم أداءً أسرع وأماناً أعلى مقارنة بالإصدارات السابقة؟", "answerOptions": [ { "text": "عام 2009", "rationale": "كما ورد في المنهج، أُصدر ويندوز 7 في عام 2009 ليكون تطويراً وتحسيناً شاملاً لنظام ويندوز فيستا.", "isCorrect": true }, { "text": "عام 1981", "rationale": "هذا العام شهد إنتاج أول حاسوب شخصي من شركة IBM، وليس إصدار ويندوز 7.", "isCorrect": false }, { "text": "عام 1991", "rationale": "هذا العام شهد تطوير نواة نظام لينكس لأول مرة على يد لينوس تورفالدس.", "isCorrect": false }, { "text": "عام 2014", "rationale": "هذا تاريخ لاحق ولا يمثل سنة إطلاق ويندوز 7.", "isCorrect": false } ] },
+            { "question": "أي من الخيارات التالية يُعد التوصيف الأدق والأشمل للوظيفة الأساسية التي يقوم بها 'نظام التشغيل' (OS) في جهاز الحاسوب؟", "answerOptions": [ { "text": "يدير المكونات المادية والبرمجية ويوفر بيئة عمل لتطبيقات الحاسوب كواجهة أساسية بين المستخدم والجهاز.", "rationale": "نظام التشغيل هو المدير الشامل للموارد المادية والبيئة التي تسمح للبرامج بالعمل، وهو ليس برنامج حماية مطلق أو أداة برمجة أو مكوناً مادياً.", "isCorrect": true }, { "text": "توفير حماية كاملة ومطلقة ضد الفيروسات مع تشفير جميع الملفات تلقائياً دون الحاجة لبرامج حماية مساعدة.", "rationale": "النظام يوفر حماية لكنها ليست وظيفته الحصرية أو المطلقة بمعزل عن الإدارة الأساسية.", "isCorrect": false }, { "text": "تصميم وإنشاء التطبيقات البرمجية المعقدة بلغات البرمجة لتنفيذ المهام المكتبية الخاصة بالمستخدم بشكل مباشر.", "rationale": "هذه وظيفة لغات البرمجة وبرامج التطوير، وليس نظام التشغيل نفسه.", "isCorrect": false }, { "text": "العمل كوسيط مادي لتسريع أداء المعالج الدقيق حصراً عن طريق زيادة سرعة النواقل (Buses) واللوحة الأم.", "rationale": "النظام برنامج (Software) وليس وسيطاً مادياً فيزيائياً لتسريع الهاردوير.", "isCorrect": false } ] },
+            { "question": "ما هو اختصار لوحة المفاتيح المستخدم في نظام ويندوز لفتح أداة 'مستكشف الملفات' (File Explorer) بسرعة؟", "answerOptions": [ { "text": "مفتاح شعار Windows + E", "rationale": "يُستخدم هذا الاختصار لفتح مستكشف الملفات فوراً للوصول إلى المجلدات والأقراص.", "isCorrect": true }, { "text": "مفتاح شعار Windows + D", "rationale": "يستخدم هذا الاختصار لإظهار سطح المكتب (Desktop) وإخفاء النوافذ.", "isCorrect": false }, { "text": "مفتاح Ctrl + Shift + Esc", "rationale": "هذا الاختصار يُستخدم لفتح إدارة المهام (Task Manager).", "isCorrect": false }, { "text": "مفتاح Alt + F4", "rationale": "يُستخدم لإغلاق النافذة أو التطبيق النشط حالياً.", "isCorrect": false } ] },
+            { "question": "ما هي الأداة القوية المدمجة في ويندوز والتي تتيح لك التنقل بين المجلدات، وإدارة الملفات بنسخها، ونقلها، وحذفها بكفاءة؟", "answerOptions": [ { "text": "مستكشف الملفات (File Explorer)", "rationale": "مستكشف الملفات هو الأداة الرئيسية لإدارة ونقل وتنظيم المستندات والصور داخل نظام ويندوز.", "isCorrect": true }, { "text": "مستكشف الأخطاء (Troubleshooter)", "rationale": "يُستخدم لحل مشاكل النظام والتنشيط، وليس لإدارة ونسخ الملفات.", "isCorrect": false }, { "text": "جدار الحماية (Firewall)", "rationale": "أداة أمنية لحماية الشبكة من المتسللين.", "isCorrect": false }, { "text": "مستشعر سعة التخزين (Storage Sense)", "rationale": "أداة لتفريغ المساحة تلقائياً، وليست أداة التصفح ونقل الملفات اليدوي.", "isCorrect": false } ] },
+            { "question": "إذا امتلأ القرص الصلب لديك، ما هي الميزة في إعدادات ويندوز التي يمكنها تفريغ مساحة تلقائياً عن طريق إزالة الملفات غير الضرورية؟", "answerOptions": [ { "text": "استشعار سعة التخزين (Storage Sense)", "rationale": "تقوم هذه الميزة بمراقبة التخزين والتخلص من الملفات المؤقتة والمهملات تلقائياً لتحسين الأداء.", "isCorrect": true }, { "text": "أداة تشفير القرص (BitLocker)", "rationale": "هذه الأداة تستخدم لتشفير وحماية البيانات وليس لحذف الملفات لتوفير المساحة.", "isCorrect": false }, { "text": "تحديثات ويندوز (Windows Update)", "rationale": "هذه الميزة تجلب التحديثات الأمنية وتستهلك مساحة، ولا تقوم بتنظيفها.", "isCorrect": false }, { "text": "البيئة المعزولة (Sandbox)", "rationale": "هي بيئة افتراضية لتشغيل البرامج المشبوهة بأمان، ولا علاقة لها بتنظيف التخزين الأساسي.", "isCorrect": false } ] },
+            { "question": "ما هو المحرك المدمج في نظام ويندوز والمسؤول عن مكافحة الفيروسات (Malware) وبرامج الفدية بشكل مستمر؟", "answerOptions": [ { "text": "Microsoft Defender", "rationale": "يُعد مايكروسوفت ديفندر محرك الحماية الأساسي والمدمج في ويندوز لفحص البرامج والملفات واكتشاف التهديدات.", "isCorrect": true }, { "text": "Windows Hello", "rationale": "هذه ميزة لتسجيل الدخول البيومتري (الوجه والبصمة) وليست مضاد فيروسات.", "isCorrect": false }, { "text": "SmartScreen", "rationale": "تستخدم للتحذير من المواقع والتنزيلات المشبوهة، لكن محرك الفحص الشامل للفيروسات هو Defender.", "isCorrect": false }, { "text": "Smart App Control", "rationale": "ميزة لمنع التطبيقات غير الموثوقة، وتعمل بجانب المحرك الأساسي للفيروسات.", "isCorrect": false } ] },
+            { "question": "تتيح ميزة 'Windows Hello' طرقاً سريعة وآمنة لتسجيل الدخول للجهاز. أي من الخيارات التالية لا يندرج ضمن طرق المصادقة الخاصة بها؟", "answerOptions": [ { "text": "التعرف على الصوت (Voice Recognition)", "rationale": "بحسب المنهج، ميزة Windows Hello تدعم التعرف على الوجه، بصمة الإصبع، ورمز PIN، ولم يُذكر التعرف الصوتي.", "isCorrect": true }, { "text": "التعرف على الوجه (Face recognition)", "rationale": "هذه إحدى الطرق الأساسية والمدعومة في Windows Hello.", "isCorrect": false }, { "text": "بصمة الإصبع (Fingerprint)", "rationale": "طريقة أمان بيومترية مدعومة وتستخدم بكثرة.", "isCorrect": false }, { "text": "رمز رقمي خاص (PIN)", "rationale": "الرقم السري PIN هو الخيار الاحتياطي والأساسي في Windows Hello.", "isCorrect": false } ] },
+            { "question": "كيف تعمل ميزة 'القفل الديناميكي' (Dynamic Lock) في نظام ويندوز على تأمين جهازك؟", "answerOptions": [ { "text": "تقوم بقفل الجهاز تلقائياً عندما تبتعد عنه إذا تم ربط الهاتف بالحاسوب عبر البلوتوث.", "rationale": "بمجرد ضعف إشارة البلوتوث لعدم وجود هاتفك المقترن بالقرب من الحاسوب، يدرك النظام أنك ابتعدت ويقفل الشاشة لحماية بياناتك.", "isCorrect": true }, { "text": "تمنع التطبيقات غير الموثوقة من العمل في الخلفية.", "rationale": "هذه وظيفة Smart App Control.", "isCorrect": false }, { "text": "تغلق التطبيقات تلقائياً إذا زاد استهلاك الذاكرة العشوائية.", "rationale": "نظام التشغيل يدير الذاكرة، ولكن 'القفل الديناميكي' مخصص لقفل شاشة المستخدم أمنياً.", "isCorrect": false }, { "text": "تطلب تغيير كلمة المرور بشكل ديناميكي كل أسبوع.", "rationale": "القفل هنا يقصد به قفل جلسة المستخدم (Screen Lock) وليس تغيير كلمات المرور.", "isCorrect": false } ] },
+            { "question": "تعمل هذه الأداة كحارس بوابة وتراقب حركة مرور البيانات الصادرة والواردة لمنع المتسللين من الوصول لجهازك. ما هي؟", "answerOptions": [ { "text": "جدار الحماية (Firewall)", "rationale": "جدار الحماية (Firewall) هو النظام الأمني الذي يمنع الاستقبال أو الإرسال غير المصرح به عبر الشبكة.", "isCorrect": true }, { "text": "عزل الأنوية (Core Isolation)", "rationale": "ميزة لحماية العمليات الأساسية في الذاكرة داخلياً، وليست لترشيح شبكة الإنترنت.", "isCorrect": false }, { "text": "أداة Sandbox", "rationale": "مخصصة لإنشاء بيئة معزولة لتجربة البرامج.", "isCorrect": false }, { "text": "خاصية BitLocker", "rationale": "مخصصة لتشفير القرص الصلب لحمايته من السرقة المادية.", "isCorrect": false } ] },
+            { "question": "ضمن أدوات الأمان المتقدمة، ما هي وظيفة أداة 'BitLocker' في نظام ويندوز؟", "answerOptions": [ { "text": "تقوم بتشفير جميع البيانات الموجودة على القرص الصلب لمنع اللصوص من قراءتها إذا سُرق الجهاز.", "rationale": "BitLocker يوفر حماية فيزيائية متقدمة عبر تشفير القرص بالكامل، فلا يمكن قراءة محتواه بدون مفتاح فك التشفير.", "isCorrect": true }, { "text": "تقوم بإنشاء بيئة افتراضية لتشغيل الفيروسات بأمان.", "rationale": "هذه وظيفة البيئة المعزولة (Sandbox).", "isCorrect": false }, { "text": "تمنع المتسللين من اختراق شبكة الواي فاي الخاصة بك.", "rationale": "هذه مهمة جدار الحماية (Firewall) وتشفير الشبكات.", "isCorrect": false }, { "text": "تحذر المستخدم من التنزيلات الخطيرة على متصفح الإنترنت.", "rationale": "هذه وظيفة تقنية SmartScreen.", "isCorrect": false } ] },
+            { "question": "إذا أردت تجربة برنامج مشبوه أو جديد دون المخاطرة بنظامك الأصلي، فأي ميزة أمان في ويندوز يجب استخدامها؟", "answerOptions": [ { "text": "بيئة معزولة (Sandbox)", "rationale": "الـ Sandbox يوفر بيئة افتراضية آمنة تُغلق ويُمحى كل ما فيها (بما في ذلك البرنامج المشبوه) بمجرد الانتهاء منها.", "isCorrect": true }, { "text": "أمان الجهاز (Device Security)", "rationale": "تشمل حماية العتاد مثل عزل الأنوية، ولكنها لا توفر بيئة سطح مكتب منفصلة للتجربة.", "isCorrect": false }, { "text": "جدار الحماية (Firewall)", "rationale": "تراقب الشبكة ولا توفر بيئة معزولة لتشغيل البرامج.", "isCorrect": false }, { "text": "استشعار التخزين (Storage Sense)", "rationale": "وظيفتها تنظيف الملفات المؤقتة لتوفير المساحة فقط.", "isCorrect": false } ] },
+            { "question": "لتقليل المخاطر عند حدوث اختراق أمني، يُنصح يومياً باستخدام نوع معين من الحسابات في ويندوز بدلاً من حساب (Administrator). ما هو؟", "answerOptions": [ { "text": "حساب مستخدم قياسي (Standard User)", "rationale": "الحساب القياسي لا يمتلك صلاحيات لتغيير ملفات النظام العميقة، مما يحد من الضرر في حال تشغيل برنامج خبيث بالخطأ.", "isCorrect": true }, { "text": "حساب ضيف (Guest Account)", "rationale": "حساب الضيف مقيد جداً ولا يصلح للاستخدام اليومي وإنجاز الأعمال المستمرة.", "isCorrect": false }, { "text": "حساب المطورين (Developer Account)", "rationale": "هذا الحساب يحتوي على صلاحيات أوسع للمبرمجين وقد يكون أكثر عرضة للخطأ.", "isCorrect": false }, { "text": "حساب الشبكة (Network Account)", "rationale": "هذا مصطلح للاتصال وليس نوع الحساب المحلي الموصى به للحماية اليومية.", "isCorrect": false } ] },
+            { "question": "في نظام ويندوز، متى تكون أداة 'مستكشف أخطاء التنشيط ومصلحها' (Activation Troubleshooter) مفيدة بشكل أساسي؟", "answerOptions": [ { "text": "تُساعد في التحقق من أن نسخة ويندوز أصلية ولا تتجاوز شروط ترخيص أجهزة Microsoft.", "rationale": "تُستخدم هذه الأداة حصرياً لحل مشاكل التفعيل وضمان شرعية النسخة وفقاً لتراخيص الشركة.", "isCorrect": true }, { "text": "تقوم بإصلاح أخطاء الاتصال بشبكة الإنترنت عند انقطاعها.", "rationale": "هناك مستكشف أخطاء خاص بالشبكة، ولكن مستكشف (التنشيط) له دور مختلف.", "isCorrect": false }, { "text": "تسترجع الملفات المحذوفة من سلة المحذوفات عن طريق الخطأ.", "rationale": "لا علاقة لمستكشف أخطاء التنشيط باسترجاع الملفات.", "isCorrect": false }, { "text": "تساعد في تنزيل التحديثات الأمنية المعلقة للنظام.", "rationale": "هذه وظيفة مستكشف أخطاء التحديثات (Windows Update Troubleshooter).", "isCorrect": false } ] },
+            { "question": "من ميزات ويندوز 11 الجديدة 'التكامل مع أندرويد'. ماذا تقدم هذه الميزة للمستخدم؟", "answerOptions": [ { "text": "تتيح إمكانية تشغيل تطبيقات الهواتف المحمولة (Android) مباشرة على سطح مكتب الحاسوب بتجربة موحدة.", "rationale": "هذه الميزة ثورية في ويندوز 11 حيث تمكنك من تشغيل تطبيقات الهاتف على بيئة الويندوز.", "isCorrect": true }, { "text": "تقوم بنسخ جميع ملفات الحاسوب تلقائياً إلى هاتف الأندرويد كنسخة احتياطية.", "rationale": "هذا لا يمثل معنى الميزة المذكورة في المنهج.", "isCorrect": false }, { "text": "تمنع الهواتف الذكية من الاتصال بالحاسوب إلا إذا كانت تعمل بنظام أندرويد حصراً.", "rationale": "الأنظمة الأخرى يمكنها الاتصال سلكياً دون مشاكل.", "isCorrect": false }, { "text": "تقوم بتغيير واجهة ويندوز 11 لتصبح متطابقة تماماً مع واجهة هواتف أندرويد.", "rationale": "الواجهة تبقى ويندوز، لكنها تشغل التطبيقات بداخلها.", "isCorrect": false } ] },
+            { "question": "عند مقارنة بنية 32-بت و 64-بت في الحواسيب، ما هو الحد الأقصى التقريبي للذاكرة العشوائية (RAM) الذي يمكن لنظام 32-بت استخدامه؟", "answerOptions": [ { "text": "لا يتجاوز 4 جيجابايت", "rationale": "معمارية 32-بت محدودة جداً ولا يمكنها التعرف على أو استخدام أكثر من 4 جيجابايت من الذاكرة العشوائية.", "isCorrect": true }, { "text": "يصل إلى 64 جيجابايت", "rationale": "هذه السعات العالية مخصصة لأنظمة 64-بت فقط.", "isCorrect": false }, { "text": "يصل إلى 128 تيرابايت", "rationale": "هذه السعات الخيالية تدعمها نظرياً معالجات 64-بت المتطورة.", "isCorrect": false }, { "text": "لا يوجد حدود للذاكرة في أي نظام", "rationale": "يوجد حد أقصى فيزيائي وبرمجي لكل معمارية.", "isCorrect": false } ] },
+            { "question": "وفقاً لتصنيف أنظمة التشغيل بناءً على 'عدد المستخدمين' و 'عدد المهام'، كيف يُصنف نظام التشغيل القديم (MS-DOS)؟", "answerOptions": [ { "text": "أحادي المستخدم (Single-user) وأحادي المهام (Single-tasking).", "rationale": "نظام DOS يسمح لمستخدم واحد فقط بالعمل عليه، ولا يستطيع تشغيل أكثر من تطبيق أو أمر واحد في نفس الوقت.", "isCorrect": true }, { "text": "متعدد المستخدمين ومتعدد المهام.", "rationale": "هذا الوصف ينطبق على الأنظمة الحديثة مثل ويندوز ولينكس.", "isCorrect": false }, { "text": "متعدد المستخدمين وأحادي المهام.", "rationale": "تصنيف غير منطقي ولم يكن DOS يدعم تعدد المستخدمين أصلاً.", "isCorrect": false }, { "text": "أحادي المستخدم ومتعدد المهام.", "rationale": "ويندوز 95 والإصدارات الشخصية الأولى تمثل هذا الوصف، أما DOS فهو أحادي في كليهما.", "isCorrect": false } ] },
+            { "question": "أي من أنواع أنظمة التشغيل التالية يُستخدم في التطبيقات الحساسة التي تتطلب استجابة سريعة ودقيقة جداً (مثل الأنظمة الصناعية)؟", "answerOptions": [ { "text": "أنظمة تشغيل ذات زمن حقيقي (Real-time OS) مثل VxWorks.", "rationale": "صُممت هذه الأنظمة للاستجابة للأوامر في أجزاء من الثانية دون تأخير لضمان سلامة العمليات الصناعية والطبية.", "isCorrect": true }, { "text": "أنظمة تشغيل تفاعلية (Interactive OS) مثل Windows.", "rationale": "هذه تتعامل مع الطلبات بوقت قصير لكنها ليست مصممة للدقة الزمنية الحساسة كالمصانع.", "isCorrect": false }, { "text": "أنظمة التشغيل المدمجة (Embedded OS) مثل iOS.", "rationale": "iOS هو نظام هواتف، والمدمجة قد تكون في السيارات، لكن 'الزمن الحقيقي' هو الوصف الأدق للأنظمة الصناعية الحساسة.", "isCorrect": false }, { "text": "أنظمة واجهة سطر الأوامر (CLI) مثل DOS.", "rationale": "DOS نظام قديم جداً وبطيء ولا يصلح للتحكم الصناعي الدقيق.", "isCorrect": false } ] },
+            { "question": "ما هو نوع واجهة المستخدم التي يعتمد عليها نظام التشغيل (Linux) في نسخته الأساسية ونظام (DOS) للتحكم بالحاسوب؟", "answerOptions": [ { "text": "واجهة نصية تعتمد على الأوامر (Command-line Interface - CLI).", "rationale": "الأنظمة المذكورة في نواتها تعتمد على كتابة الأوامر النصية لتنفيذ المهام بدلاً من النقر بالماوس.", "isCorrect": true }, { "text": "واجهة رسومية (Graphical User Interface - GUI).", "rationale": "الواجهة الرسومية (أيقونات ونوافذ) هي أساس أنظمة ويندوز و macOS.", "isCorrect": false }, { "text": "واجهة لمسية تفاعلية (Touch Interface).", "rationale": "هذه مخصصة للهواتف الذكية والأجهزة اللوحية.", "isCorrect": false }, { "text": "واجهة تحكم صوتية (Voice Interface).", "rationale": "لم تكن الأنظمة الأساسية تعتمد على الصوت.", "isCorrect": false } ] },
+            { "question": "ما هي الفائدة الأساسية من استخدام أداة (Windows Search) في نظامي التشغيل ويندوز 10 و 11؟", "answerOptions": [ { "text": "تُعد أداة قوية للعثور بسرعة على الملفات والتطبيقات والإعدادات باستخدام خيارات الفهرسة والتصفية المتقدمة.", "rationale": "أداة بحث ويندوز مدمجة في شريط المهام ووظيفتها تسهيل الوصول لأي ملف أو إعداد أو تطبيق في الجهاز بسرعة فائقة.", "isCorrect": true }, { "text": "تُستخدم للبحث عن الفيروسات والملفات الضارة في القرص الصلب لحذفها.", "rationale": "هذه مهمة برامج مكافحة الفيروسات وليس أداة البحث.", "isCorrect": false }, { "text": "تقتصر وظيفتها على البحث عن تعريفات الأجهزة المفقودة (Drivers) من الإنترنت.", "rationale": "أداة البحث تشمل النظام الداخلي بكامله وليس مجرد تحديثات.", "isCorrect": false }, { "text": "تُستخدم للبحث عن شبكات الواي فاي (Wi-Fi) المتاحة في المنطقة المحيطة بالحاسوب للاتصال بها.", "rationale": "هذه مهمة إعدادات الشبكة.", "isCorrect": false } ] },
+            { "question": "بناءً على تصنيف أنظمة التشغيل حسب 'أسلوب المعالجة'، كيف يُصنف نظام التشغيل (Windows)؟", "answerOptions": [ { "text": "كنظام تشغيل تفاعلي (Interactive OS) يستجيب بسرعة لأوامر المستخدم ويتعامل مع الطلبات في وقت قصير.", "rationale": "ويندوز نظام تفاعلي يتعامل مع المستخدم مباشرة، وليس نظاماً صناعياً صارماً للزمن الحقيقي.", "isCorrect": true }, { "text": "كنظام تشغيل ذي زمن حقيقي (Real-time OS) مخصص للتطبيقات الصناعية الدقيقة التي لا تقبل أي تأخير.", "rationale": "هذا التصنيف يخص أنظمة أخرى مثل VxWorks.", "isCorrect": false }, { "text": "كنظام تشغيل مدمج (Embedded OS) مخصص للعمل في الأجهزة مثل السيارات والروبوتات.", "rationale": "ويندوز الأساسي غير مخصص لهذه الوظائف.", "isCorrect": false }, { "text": "كنظام تشغيل أحادي المهام يعالج طلبية واحدة فقط ويوقف بقية العمليات تماماً.", "rationale": "ويندوز متعدد المهام بامتياز.", "isCorrect": false } ] },
+            { "question": "وفقاً لتصنيف أنظمة التشغيل حسب 'عدد المهام المدعومة'، ماذا يعني أن النظام (متعدد المهام) مثل Windows و macOS؟", "answerOptions": [ { "text": "قدرة النظام على تشغيل أكثر من برنامج أو عملية في نفس الوقت لتلبية احتياجات المستخدم المختلفة.", "rationale": "تعدد المهام (Multi-tasking) يعني تشغيل برامج عدة معاً (مثلاً المتصفح مع مشغل الصوت وبرنامج الوورد).", "isCorrect": true }, { "text": "قدرة النظام على السماح لعدة مستخدمين بتسجيل الدخول إلى الجهاز في نفس اللحظة من أماكن مختلفة.", "rationale": "هذا يسمى نظام (متعدد المستخدمين).", "isCorrect": false }, { "text": "قدرة النظام على الاتصال بشبكات إنترنت متعددة في وقت واحد.", "rationale": "تعدد المهام يخص المعالجة والبرامج وليس مجرد اتصال الشبكات.", "isCorrect": false }, { "text": "قدرة النظام على معالجة البيانات النصية والرسومية دون الحاجة إلى معالج دقيق (CPU).", "rationale": "المعالج الدقيق ضروري في كل الأحوال.", "isCorrect": false } ] },
+            { "question": "ما هو الجزء الأساسي في نظام 'لينكس' والذي يتحكم في توزيع الموارد والإدارة العامة للنظام؟", "answerOptions": [ { "text": "النواة اللينكسية (Linux Kernel)", "rationale": "النواة (الـ Kernel) هي قلب نظام لينكس والمسؤولة المباشرة عن التخاطب بين البرمجيات وعتاد الجهاز.", "isCorrect": true }, { "text": "مستكشف الملفات (File Explorer)", "rationale": "أداة سطحية لإدارة الملفات وليست المحرك الأساسي لإدارة موارد العتاد.", "isCorrect": false }, { "text": "واجهة المستخدم الرسومية (GUI)", "rationale": "الواجهة الرسومية هي مجرد قشرة خارجية تسهل الاستخدام وليست قلب النظام.", "isCorrect": false }, { "text": "جدار الحماية (Firewall)", "rationale": "أداة أمنية شبكية.", "isCorrect": false } ] },
+            { "question": "أي من أنظمة التشغيل التالية يندرج تحت فئة 'أنظمة التشغيل للهواتف النقالة' (Mobile OS) ويعمل على أجهزة iPad؟", "answerOptions": [ { "text": "نظام iOS", "rationale": "نظام iOS من شركة أبل مصمم خصيصاً لتشغيل أجهزة الآيفون والآيباد المحمولة بكفاءة.", "isCorrect": true }, { "text": "نظام FreeRTOS", "rationale": "هذا نظام للأجهزة المدمجة كالروبوتات.", "isCorrect": false }, { "text": "نظام macOS", "rationale": "هذا النظام مخصص للحواسيب المكتبية والمحمولة (MacBook) من شركة أبل.", "isCorrect": false }, { "text": "نظام MS-DOS", "rationale": "نظام قديم نصي للحواسيب المكتبية.", "isCorrect": false } ] },
+            { "question": "بمَ يتميز نظام التشغيل 'لينكس' (Linux) عن غيره من الأنظمة المغلقة مثل ويندوز؟", "answerOptions": [ { "text": "بأنه حر ومفتوح المصدر (Open Source) ولديه مجتمع كبير من المطورين لتعديله.", "rationale": "طبيعة لينكس مفتوحة المصدر تتيح لأي شخص الاطلاع على شيفرته البرمجية وتعديلها وتحسينها، مما يمنحه استقراراً وأماناً عالياً.", "isCorrect": true }, { "text": "بأنه يباع بأسعار باهظة جداً ولا يمكن استخدامه في الخوادم.", "rationale": "لينكس مجاني في الغالب وهو النظام رقم 1 المستخدم في الخوادم العالمية.", "isCorrect": false }, { "text": "بأنه لا يحتوي على أي برامج مدمجة مثل التصفح أو البريد.", "rationale": "أنظمة لينكس الحديثة تتضمن حزم برامج كاملة من تصفح وأوفيس وغيرها.", "isCorrect": false }, { "text": "بأنه مصمم حصرياً للهواتف المحمولة ولا يعمل على الحواسيب.", "rationale": "لينكس يعمل على جميع الأجهزة بدءاً من الحواسيب المكتبية وصولاً للأنظمة الصناعية.", "isCorrect": false } ] },
+            { "question": "لفتح قائمة 'أمن ويندوز' (Windows Security) للتحقق من الفيروسات، ما هو المسار الصحيح المذكور في المنهج للوصول إليها؟", "answerOptions": [ { "text": "قائمة ابدأ > الإعدادات > الخصوصية والأمان > أمن ويندوز", "rationale": "هذا هو المسار القياسي في ويندوز 11 للوصول إلى لوحة التحكم الخاصة بالحماية ومكافحة التهديدات.", "isCorrect": true }, { "text": "النقر بزر الماوس الأيمن على سطح المكتب > تخصيص > أمن ويندوز", "rationale": "هذا المسار يستخدم لتغيير خلفية الشاشة والمظهر.", "isCorrect": false }, { "text": "مستكشف الملفات > القرص C > أمن ويندوز", "rationale": "الأمن ليس مجلداً عادياً نتصفحه في القرص C، بل لوحة إعدادات مركزية.", "isCorrect": false }, { "text": "قائمة ابدأ > إدارة المهام > أمن ويندوز", "rationale": "إدارة المهام تعرض البرامج قيد التشغيل ولا تحتوي على إعدادات الأمان المركزية.", "isCorrect": false } ] }
+        ],
+        lec3: [
+            { "question": "ما هي الشبكة التي تُوصف بأنها مجموعة من أجهزة الحاسوب المرتبطة مع بعضها ضمن مساحة جغرافية محدودة جداً وتتميز بسرعة نقل بيانات عالية؟", "answerOptions": [ { "text": "الشبكة المحلية (LAN)", "rationale": "الشبكة المحلية (Local Area Network) مصممة لتغطية مساحات صغيرة مثل مبنى أو مكتب، وتوفر سرعات نقل بيانات عالية تصل إلى جيجابت في الثانية.", "isCorrect": true }, { "text": "الشبكة الواسعة (WAN)", "rationale": "تغطي مناطق جغرافية واسعة كالدول، وتكون أبطأ.", "isCorrect": false }, { "text": "الشبكة الإقليمية (MAN)", "rationale": "تغطي مساحات أكبر من المبنى (مثل مدينة)، وليست المحدودة جداً.", "isCorrect": false }, { "text": "الشبكة الشخصية (PAN)", "rationale": "تغطي مساحة بضعة أمتار فقط، وليست الشبكة القياسية للمؤسسات.", "isCorrect": false } ] },
+            { "question": "داخل الشبكة المحلية (LAN)، ما هو نوع التنظيم الذي يتم فيه الاتصال بين الأجهزة مباشرةً دون الاعتماد على جهاز مركزي (خادم)؟", "answerOptions": [ { "text": "شبكة الند للند (Peer-to-Peer)", "rationale": "في هذا النوع، تتواصل الأجهزة وتتبادل البيانات بشكل مباشر ومستقل دون الحاجة لوجود خادم رئيسي يتحكم بها.", "isCorrect": true }, { "text": "شبكة الخادم/المستفيد (Client/Server)", "rationale": "في هذا النوع يوجد خادم مركزي يتحكم في الشبكة ويقدم الخدمات لبقية الأجهزة.", "isCorrect": false }, { "text": "الشبكة اللاسلكية (WLAN)", "rationale": "هذا تصنيف يعتمد على وسط النقل (لاسلكي) وليس طريقة التنظيم المنطقي للأجهزة.", "isCorrect": false }, { "text": "الشبكة الإقليمية (MAN)", "rationale": "هذا نوع من الشبكات من حيث التغطية الجغرافية وليس طريقة التنظيم الداخلي.", "isCorrect": false } ] },
+            { "question": "أي من أنواع الشبكات التالية تُستخدم لربط شبكات محلية متباعدة عبر مناطق جغرافية واسعة جداً مثل المدن أو الدول وغالباً ما تكون أبطأ في السرعة؟", "answerOptions": [ { "text": "الشبكة الواسعة (WAN)", "rationale": "الشبكة الواسعة (Wide Area Network) صُممت لربط المواقع البعيدة جداً، وتعتمد غالباً على بنية تحتية لشركات الاتصالات، مما يجعلها أبطأ من الشبكات المحلية.", "isCorrect": true }, { "text": "الشبكة الداخلية المحدودة (CAN)", "rationale": "تغطي مساحة جامعية أو منطقة محدودة.", "isCorrect": false }, { "text": "الشبكة الإقليمية (MAN)", "rationale": "تغطي مدينة واحدة أو عدة كيلومترات، وليست دولاً كاملة.", "isCorrect": false }, { "text": "الشبكة الشخصية (PAN)", "rationale": "تغطي مسافة لا تتجاوز 10 أمتار.", "isCorrect": false } ] },
+            { "question": "كيف ترتبط الشبكات المحلية القريبة من بعضها (ضمن عشرات الكيلومترات) لتشكيل 'الشبكة الإقليمية' (MAN) بسرعات عالية؟", "answerOptions": [ { "text": "بواسطة موجهات (Routers) أو محولات (Switches) وكابلات ألياف بصرية.", "rationale": "تعتمد شبكات MAN على معدات توجيه متقدمة وكابلات ضوئية فائقة السرعة لضمان كفاءة ربط المباني المتباعدة داخل المدينة.", "isCorrect": true }, { "text": "عبر اتصال البلوتوث (Bluetooth) حصراً.", "rationale": "البلوتوث مخصص للمسافات القصيرة جداً (شبكات PAN).", "isCorrect": false }, { "text": "عبر تقنية الواي فاي (Wi-Fi) المنزلية.", "rationale": "الواي فاي العادي لا يغطي عشرات الكيلومترات.", "isCorrect": false }, { "text": "بواسطة الأقمار الصناعية حصراً.", "rationale": "الأقمار الصناعية تُستخدم غالباً في شبكات WAN الواسعة، بينما MAN تعتمد على الألياف البصرية الأرضية.", "isCorrect": false } ] },
+            { "question": "تتميز 'الشبكة الشخصية' (PAN) بكونها مخصصة للاتصال بين أجهزة يملكها شخص واحد أو متقاربة جداً. كم يبلغ مداها الأقصى تقريباً؟", "answerOptions": [ { "text": "لا تتعدى 10 أمتار.", "rationale": "شبكات PAN (مثل البلوتوث) صُممت للمسافات القصيرة جداً لربط الأجهزة الشخصية كالهاتف والسماعة اللاسلكية.", "isCorrect": true }, { "text": "تصل إلى 100 متر.", "rationale": "هذا المدى يقترب من تغطية شبكات WLAN (الواي فاي).", "isCorrect": false }, { "text": "تصل إلى 10 كيلومترات.", "rationale": "هذا مدى الشبكات الإقليمية (MAN).", "isCorrect": false }, { "text": "غير محدودة المسافة.", "rationale": "لا توجد شبكة لاسلكية شخصية غير محدودة المسافة.", "isCorrect": false } ] },
+            { "question": "ما هو الاختلاف الرئيسي بين الشبكة المحلية (LAN) والشبكة المحلية اللاسلكية (WLAN)؟", "answerOptions": [ { "text": "تستعمل WLAN تقنية الواي فاي (Wi-Fi) في عملها بدلاً من الكيبلات.", "rationale": "كلا الشبكتين تغطيان نفس المساحة، لكن WLAN تستغني عن الأسلاك المادية لصالح البث اللاسلكي للبيانات.", "isCorrect": true }, { "text": "شبكة WLAN أسرع بكثير من شبكة LAN.", "rationale": "غالباً ما تكون الشبكات السلكية (LAN) أسرع وأكثر استقراراً من اللاسلكية.", "isCorrect": false }, { "text": "تُستخدم WLAN حصراً في المؤسسات العسكرية.", "rationale": "الواي فاي (WLAN) متاح للاستخدام المنزلي والتجاري العام.", "isCorrect": false }, { "text": "شبكة WLAN لا يمكن ربطها بالإنترنت.", "rationale": "WLAN هي الطريقة الشائعة لربط الأجهزة بالإنترنت لاسلكياً.", "isCorrect": false } ] },
+            { "question": "تُستخدم 'الشبكة الداخلية المحدودة' (CAN) لربط كليات منتشرة في منطقة واحدة، فما هي التقنيات التي يستطيع المشتركون الاتصال عبرها في هذه الشبكة؟", "answerOptions": [ { "text": "عبر تقنية (Ethernet) السلكية أو تقنية (Wi-Fi) اللاسلكية.", "rationale": "شبكة الحرم الجامعي (CAN) مرنة وتدعم كلا النوعين من الاتصال لتوفير الخصوصية والسرعة للمشتركين فيها.", "isCorrect": true }, { "text": "عبر الأقمار الصناعية فقط.", "rationale": "هذا مكلف جداً وغير مبرر لشبكة جامعية محلية.", "isCorrect": false }, { "text": "عبر البلوتوث حصراً.", "rationale": "البلوتوث لا يمكنه تغطية مساحة الحرم الجامعي.", "isCorrect": false }, { "text": "عبر كابلات الفاكس القديمة فقط.", "rationale": "تقنية قديمة لا توفر السرعة العالية المطلوبة في الجامعات.", "isCorrect": false } ] },
+            { "question": "ما هو البروتوكول الأساسي الذي تعتمد عليه متصفحات الإنترنت لترجمة صفحات الويب وعرض محتواها للمستخدم؟", "answerOptions": [ { "text": "بروتوكول نقل النص التشعبي (HTTP)", "rationale": "المتصفحات تستخدم بروتوكول HTTP لاستدعاء الصفحات المكتوبة بلغة الويب وعرضها كنصوص وصور قابلة للقراءة.", "isCorrect": true }, { "text": "بروتوكول نقل الملفات (FTP)", "rationale": "يُستخدم لنقل وتحميل الملفات الضخمة بين الخوادم، وليس لعرض وتصفح صفحات الويب اليومية.", "isCorrect": false }, { "text": "بروتوكول البريد الإلكتروني (SMTP)", "rationale": "هذا البروتوكول مخصص لإرسال رسائل البريد الإلكتروني.", "isCorrect": false }, { "text": "بروتوكول التحكم بالنقل (TCP)", "rationale": "هذا بروتوكول أساسي للشبكة يعمل في الخلفية، لكن المتصفح يعتمد مباشرة على HTTP لطلب الصفحات.", "isCorrect": false } ] },
+            { "question": "ما هي الوظيفة الأساسية لاستخدام ميزة 'المفضلة' (Favorites) في متصفحات الإنترنت؟", "answerOptions": [ { "text": "هي عبارة عن إنشاء ارتباطات لمواقع الويب التي تزورها بصورة متكررة للوصول إليها بسرعة دون كتابة الرابط مجدداً.", "rationale": "المفضلة تحل مشكلة حفظ وتذكر الروابط الطويلة عبر حفظها في قائمة يسهل الوصول إليها بنقرة.", "isCorrect": true }, { "text": "تُستخدم لحفظ صفحات الويب كملفات كاملة على القرص الصلب لقراءتها بدون إنترنت.", "rationale": "هذه وظيفة الحفظ كملف (Save As) وليست المفضلة.", "isCorrect": false }, { "text": "هي ميزة تقوم بتشفير المواقع البنكية تلقائياً لحماية حسابات المستخدم.", "rationale": "لا علاقة للمفضلة بتشفير المواقع والحماية.", "isCorrect": false }, { "text": "تُستخدم لمسح سجل التصفح (History) للمواقع التي يفضل المستخدم عدم حفظها.", "rationale": "هذا يخص إدارة السجل وليس المفضلة.", "isCorrect": false } ] },
+            { "question": "عند استخدام ميزة 'المفضلة' (Favorites) في متصفح الإنترنت، ما هي الخطوة الصحيحة لإنشاء مجلد جديد لتنظيم هذه المواقع المحفوظة؟", "answerOptions": [ { "text": "النقر على 'إضافة' (Add) ثم 'إنشاء مجلد جديد' (New Folder).", "rationale": "عند إضافة موقع للمفضلة، يتيح لك المتصفح خيار إنشاء مجلد جديد مباشرة لتصنيف وحفظ هذا الموقع بداخله للترتيب.", "isCorrect": true }, { "text": "الذهاب إلى القرص C وإنشاء مجلد باسم Favorites.", "rationale": "المفضلة تُدار من داخل واجهة المتصفح نفسها وليس عبر إنشاء مجلدات يدوية في النظام.", "isCorrect": false }, { "text": "استخدام اختصار لوحة المفاتيح Ctrl+S.", "rationale": "هذا الاختصار يُستخدم لحفظ الصفحة كملف (Save As)، وليس لإضافتها للمفضلة.", "isCorrect": false }, { "text": "كتابة اسم المجلد في شريط عنوان URL.", "rationale": "شريط العنوان مخصص لكتابة روابط المواقع وليس لإنشاء المجلدات.", "isCorrect": false } ] },
+            { "question": "ممَ يتألف عنوان البريد الإلكتروني (Email Address) القياسي، وما هي العلامة الفاصلة الأساسية فيه؟", "answerOptions": [ { "text": "يتألف من 'اسم المستخدم' و 'اسم النطاق' (المضيف)، وتفصل بينهما علامة (@).", "rationale": "الصيغة القياسية هي (name@domain.com)، حيث يمثل الاسم هوية الشخص، والنطاق يمثل الشركة المزودة للخدمة، وتفصل بينهما علامة @.", "isCorrect": true }, { "text": "يتألف من 'كلمة المرور' و 'الاسم الأول'، وتفصل بينهما علامة (#).", "rationale": "كلمة المرور سرية ولا تُكتب في العنوان الخارجي.", "isCorrect": false }, { "text": "يتألف من 'رقم الهاتف' و 'اسم البلد'، وتفصل بينهما علامة (-).", "rationale": "هذه صيغة لا تمت للبريد الإلكتروني بصلة.", "isCorrect": false }, { "text": "يتألف من 'رقم IP' و 'اسم الشبكة'، وتفصل بينهما علامة (.).", "rationale": "هذا يخص عنونة الشبكات وليس البريد الإلكتروني الشخصي.", "isCorrect": false } ] },
+            { "question": "في الصيغة القياسية لعنوان البريد الإلكتروني (name@domain.com)، إلى ماذا يشير الجزء المسمى بـ (domain) والذي يقع بعد علامة (@)؟", "answerOptions": [ { "text": "يشير إلى اسم المضيف (النطاق) أو الشركة المزودة لخدمة البريد الإلكتروني التي تدير المجال على الإنترنت.", "rationale": "الجزء الثاني (النطاق/الدومين) يمثل خادم الشركة التي تقدم الخدمة مثل Gmail أو Yahoo.", "isCorrect": true }, { "text": "يشير إلى كلمة المرور المشفرة الخاصة بالمستخدم لحماية صندوق البريد.", "rationale": "كلمة المرور ليست جزءاً من العنوان المرئي.", "isCorrect": false }, { "text": "يشير إلى الاسم الشخصي للمستلم الأول الذي سترسل له الرسالة.", "rationale": "هذا هو الجزء الذي يسبق علامة @.", "isCorrect": false }, { "text": "يشير إلى نوع الملفات المرفقة المسموح بإرسالها عبر هذه الشبكة.", "rationale": "العنوان لا يحدد نوع الملفات المرفقة.", "isCorrect": false } ] },
+            { "question": "من ميزات البريد الإلكتروني 'السرعة في إرسال الرسائل'. على ماذا تعتمد هذه السرعة بشكل أساسي؟", "answerOptions": [ { "text": "تعتمد على جودة خدمة الإنترنت وحالة وصول الرسالة (سيرفرات الإرسال).", "rationale": "البريد لا يحتاج لجهد بدني، لكن سرعة وصوله تعتمد تقنياً على استقرار الاتصال بالإنترنت وكفاءة خوادم الشركة المزودة.", "isCorrect": true }, { "text": "تعتمد على طول الرسالة النصية فقط، فالرسائل القصيرة تصل أسرع.", "rationale": "حجم النص لا يؤثر بشكل ملحوظ مقارنة بجودة الاتصال وسرعة الإنترنت.", "isCorrect": false }, { "text": "تعتمد على نوع الحاسوب المستخدم في الإرسال (مكتبي أو محمول).", "rationale": "نوع الجهاز لا يهم طالما أنه متصل بالإنترنت بشكل سليم.", "isCorrect": false }, { "text": "تعتمد على قرب المسافة الجغرافية بين المرسل والمستقبل.", "rationale": "الإنترنت يربط العالم بسرعات هائلة، فالمسافة الجغرافية تأثيرها شبه معدوم في البريد.", "isCorrect": false } ] },
+            { "question": "ما هي الوظيفة الأساسية لبروتوكول (HTTPS) مقارنة ببروتوكول (HTTP) العادي؟", "answerOptions": [ { "text": "يضيف طبقة أمان وتشفير لتأمين البيانات المتبادلة على مواقع الويب.", "rationale": "حرف 'S' يرمز إلى 'Secure'، وهو يضمن تشفير البيانات (مثل كلمات المرور والبطاقات) لمنع اختراقها أثناء النقل.", "isCorrect": true }, { "text": "يُستخدم لزيادة سرعة تحميل صفحات الويب البطيئة.", "rationale": "البروتوكول يضيف التشفير (وقد يكون أبطأ قليلاً) وليس مخصصاً لزيادة السرعة.", "isCorrect": false }, { "text": "يُستخدم لنقل الملفات الضخمة جداً فقط.", "rationale": "نقل الملفات الضخمة من اختصاص بروتوكول FTP.", "isCorrect": false }, { "text": "يقوم بترجمة النصوص من الإنجليزية إلى العربية في المتصفح.", "rationale": "هذه وظيفة برمجيات المتصفح وإضافاته، وليست وظيفة بروتوكول النقل.", "isCorrect": false } ] },
+            { "question": "أي بروتوكول يُستخدم لنقل الملفات بين الأجهزة عبر الإنترنت ويُسهل عمليات التنزيل والتحميل (Download/Upload)؟", "answerOptions": [ { "text": "بروتوكول نقل الملفات (FTP)", "rationale": "بروتوكول FTP (File Transfer Protocol) صُمم خصيصاً لإدارة تدفق الملفات ورفعها أو تنزيلها بين الخوادم وأجهزة المستخدمين بكفاءة.", "isCorrect": true }, { "text": "بروتوكول التحكم بالنقل (TCP)", "rationale": "بروتوكول TCP مسؤول عن التجزئة والتوجيه الأساسي للبيانات، بينما FTP هو التطبيق الخاص بالملفات.", "isCorrect": false }, { "text": "بروتوكول الوصول إلى رسائل البريد (IMAP)", "rationale": "هذا بروتوكول مخصص لاستقبال وتزامن البريد الإلكتروني.", "isCorrect": false }, { "text": "بروتوكول اسم النطاق (DNS)", "rationale": "هذا البروتوكول يترجم أسماء المواقع إلى أرقام IP.", "isCorrect": false } ] },
+            { "question": "إذا أردت مزامنة رسائل بريدك الإلكتروني والوصول إليها من أجهزة متعددة (هاتف، حاسوب، جهاز لوحي)، فأي بروتوكول يقوم بهذه المهمة؟", "answerOptions": [ { "text": "بروتوكول الوصول إلى رسائل البريد (IMAP)", "rationale": "بروتوكول IMAP (Internet Message Access Protocol) يُبقي الرسائل على الخادم، مما يسمح لك برؤيتها وتزامنها من أي جهاز متصل.", "isCorrect": true }, { "text": "بروتوكول البريد الإلكتروني (SMTP)", "rationale": "هذا البروتوكول مخصص لإرسال الرسائل وليس للوصول إليها ومزامنتها من الخادم.", "isCorrect": false }, { "text": "بروتوكول توزيع العناوين (DHCP)", "rationale": "هذا البروتوكول يوزع أرقام IP للأجهزة المتصلة بالشبكة.", "isCorrect": false }, { "text": "بروتوكول نقل النص التشعبي (HTTP)", "rationale": "مخصص لصفحات الويب وليس لإدارة البريد الإلكتروني.", "isCorrect": false } ] },
+            { "question": "ما هو دور 'بروتوكول التحكم بالنقل' (TCP) في عملية نقل البيانات عبر الإنترنت؟", "answerOptions": [ { "text": "يضمن نقل البيانات بشكل آمن وموثوق، حيث يقسم البيانات إلى حزم ويعيد تجميعها عند الوصول.", "rationale": "يعمل TCP كمدير شحن دقيق، يُقطع الملفات الكبيرة لتسهيل نقلها، ثم يتأكد من وصولها كاملة ويعيد تجميعها بالترتيب الصحيح.", "isCorrect": true }, { "text": "يحدد عنوان الأجهزة على الشبكة لضمان التوجيه الصحيح.", "rationale": "هذه هي وظيفة بروتوكول الإنترنت (IP) الذي يعمل جنباً إلى جنب مع TCP.", "isCorrect": false }, { "text": "يحول أسماء المواقع النصية إلى عناوين IP رقمية.", "rationale": "هذه وظيفة بروتوكول اسم النطاق (DNS).", "isCorrect": false }, { "text": "يضيف طبقة تشفير أمنية لجميع البيانات.", "rationale": "هذه وظيفة بروتوكولات الأمان مثل HTTPS و SSL/TLS.", "isCorrect": false } ] },
+            { "question": "كيف يتم تحديد مسار البيانات وتوجيهها بشكل صحيح للأجهزة المتصلة بالشبكة؟ ما هو البروتوكول المسؤول؟", "answerOptions": [ { "text": "بروتوكول الإنترنت (IP)", "rationale": "بروتوكول IP (Internet Protocol) هو المسؤول عن عنونة الأجهزة وتحديد المسار الذي يجب أن تسلكه حزم البيانات لتصل إلى وجهتها.", "isCorrect": true }, { "text": "بروتوكول اسم النطاق (DNS)", "rationale": "يحول الأسماء إلى عناوين IP، لكن الـ IP نفسه هو من يحدد المسار الفعلي.", "isCorrect": false }, { "text": "بروتوكول توزيع العناوين (DHCP)", "rationale": "يوزع العناوين تلقائياً، لكن التوجيه وتحديد المسار مهمة IP.", "isCorrect": false }, { "text": "بروتوكول نقل الملفات (FTP)", "rationale": "مخصص للملفات وليس لعنونة وتوجيه الشبكة الأساسية.", "isCorrect": false } ] },
+            { "question": "الحواسيب تفهم الأرقام فقط (IP Address)، فكيف يمكننا كتابة أسماء مواقع سهلة مثل (www.google.com) والوصول إليها؟ من هو الوسيط؟", "answerOptions": [ { "text": "بروتوكول اسم النطاق (DNS)", "rationale": "يعمل DNS كـ 'دليل هاتف' للإنترنت، حيث يقوم بترجمة الأسماء النصية السهلة للبشر إلى أرقام IP معقدة تفهمها أجهزة التوجيه والحواسيب.", "isCorrect": true }, { "text": "بروتوكول الإنترنت (IP)", "rationale": "الـ IP هو العنوان الرقمي نفسه، وليس النظام الذي يترجمه.", "isCorrect": false }, { "text": "بروتوكول (HTTP)", "rationale": "هذا البروتوكول يجلب الصفحة بعد أن يتم التعرف على العنوان بواسطة DNS.", "isCorrect": false }, { "text": "بروتوكول البريد الإلكتروني (SMTP)", "rationale": "مخصص لإرسال البريد ولا علاقة له بترجمة أسماء المواقع.", "isCorrect": false } ] },
+            { "question": "عندما تتصل بشبكة جديدة، من الذي يقوم بتوزيع عنوان IP تلقائياً لجهازك لتتمكن من استخدام الشبكة دون إعداد يدوي؟", "answerOptions": [ { "text": "بروتوكول التكوين الديناميكي للمضيفين (DHCP)", "rationale": "وظيفة DHCP الأساسية هي إدارة وتوزيع عناوين IP المتاحة للأجهزة المتصلة بالشبكة تلقائياً لتسهيل عملية الاتصال.", "isCorrect": true }, { "text": "بروتوكول اسم النطاق (DNS)", "rationale": "يترجم الأسماء إلى أرقام ولا يوزع الأرقام على الأجهزة.", "isCorrect": false }, { "text": "بروتوكول التحكم بالنقل (TCP)", "rationale": "مسؤول عن موثوقية نقل البيانات وليس عنونة الأجهزة الجديدة.", "isCorrect": false }, { "text": "الشبكة الشخصية (PAN)", "rationale": "هذا نوع شبكة وليس بروتوكولاً.", "isCorrect": false } ] },
+            { "question": "في مصطلحات الإنترنت، ماذا تعني عملية الـ 'تنزيل' (Download) مقارنة بالـ 'رفع' (Upload)؟", "answerOptions": [ { "text": "التنزيل هو نقل البيانات من جهاز مركزي (مضيف) إلى حاسبك الشخصي، بينما الرفع هو العكس.", "rationale": "التنزيل (Download) يعني استقبال الملفات من الإنترنت لجهازك، بينما الرفع (Upload) يعني إرسال ملفاتك من جهازك إلى الإنترنت أو الخادم المضيف.", "isCorrect": true }, { "text": "التنزيل هو مسح الملفات من جهازك، بينما الرفع هو تخزينها.", "rationale": "هذا تعريف خاطئ تماماً للمصطلحين.", "isCorrect": false }, { "text": "التنزيل يكون أسرع دائماً، بينما الرفع مخصص لرسائل البريد فقط.", "rationale": "عملية الرفع تستخدم لجميع أنواع البيانات كالصور والفيديوهات وليس البريد فقط.", "isCorrect": false }, { "text": "كلاهما يعني تبادل البيانات محلياً عبر شبكة (LAN) فقط.", "rationale": "هذه العمليات تتم بكثرة عبر شبكة الإنترنت (WAN).", "isCorrect": false } ] },
+            { "question": "في عنوان الرابط (URL) الموضح في المنهج (http://www.google.com)، ماذا يمثل الجزء (.com)؟", "answerOptions": [ { "text": "مجال الموقع وفئته (النطاق التجاري).", "rationale": "الجزء الأخير من الرابط يشير إلى نوع المجال؛ فمثلاً (.com) للشركات التجارية، (.edu) للتعليمية، و (.info) للمعلوماتية.", "isCorrect": true }, { "text": "مفتاح البروتوكول المستخدم.", "rationale": "البروتوكول هو الجزء الأول (http).", "isCorrect": false }, { "text": "الشبكة العنكبوتية العالمية.", "rationale": "الشبكة يُرمز لها بـ (www).", "isCorrect": false }, { "text": "اسم الشركة المالكة للموقع.", "rationale": "اسم الشركة هو (google) في الرابط المعطى.", "isCorrect": false } ] },
+            { "question": "ما هي المكونات الثلاثة الأساسية اللازمة لبناء أي 'شبكة' لتبادل البيانات؟", "answerOptions": [ { "text": "وحدة الإرسال، وحدة الاستقبال، ووسط الاتصال (سلكي أو لاسلكي).", "rationale": "لتحقيق أي اتصال شبكي، يجب توفر مرسل يرسل البيانات، ومستقبل يتلقاها، ووسط مادي أو لاسلكي يحمل هذه البيانات بينهما.", "isCorrect": true }, { "text": "لوحة مفاتيح، شاشة، وطابعة.", "rationale": "هذه مكونات حاسوب فردي (إدخال وإخراج) وليست مكونات شبكة نقل بيانات.", "isCorrect": false }, { "text": "متصفح إنترنت، بريد إلكتروني، ومحرك بحث.", "rationale": "هذه برمجيات وتطبيقات تعمل فوق الشبكة، وليست مكونات بناء الشبكة نفسها.", "isCorrect": false }, { "text": "أقمار صناعية، كابلات ضوئية، وموجهات.", "rationale": "هذه أمثلة على وسائط الاتصال فقط، وتنقصها وحدات الإرسال والاستقبال الأساسية.", "isCorrect": false } ] },
+            { "question": "من فوائد إنشاء الشبكات 'مشاركة الموارد'. أي من الأمثلة التالية يوضح هذه الفائدة عملياً؟", "answerOptions": [ { "text": "إمكانية استخدام طابعة واحدة مركزية لجميع الأجهزة المتصلة بالشبكة في المكتب.", "rationale": "الشبكات توفر التكاليف والجهد بتمكين عدة أجهزة من استخدام مورد مادي واحد (مثل الطابعة) بدلاً من شراء طابعة لكل جهاز.", "isCorrect": true }, { "text": "تحديث نظام التشغيل ويندوز إلى الإصدار الأحدث تلقائياً.", "rationale": "التحديث هو ميزة نظام، وليس مشاركة مورد مادي بين عدة مستخدمين.", "isCorrect": false }, { "text": "حذف الملفات المؤقتة لتسريع أداء الحاسوب.", "rationale": "هذا إجراء صيانة لجهاز فردي ولا علاقة له بالشبكات.", "isCorrect": false }, { "text": "تشفير القرص الصلب لحمايته من السرقة.", "rationale": "هذا إجراء أمني محلي للأجهزة.", "isCorrect": false } ] },
+            { "question": "ضمن تفاصيل مجالات المواقع (Domains) على الإنترنت، ما هو النطاق الذي تستخدمه المواقع التابعة للمؤسسات التعليمية كالجامعات عادةً؟", "answerOptions": [ { "text": "النطاق (.edu)", "rationale": "النطاق edu مأخوذ من كلمة Education وهو مخصص حصرياً للمجال التعليمي وفق معايير شبكة الإنترنت.", "isCorrect": true }, { "text": "النطاق (.com)", "rationale": "هذا النطاق مخصص للشركات التجارية.", "isCorrect": false }, { "text": "النطاق (.info)", "rationale": "هذا النطاق للمواقع المعلوماتية العامة.", "isCorrect": false }, { "text": "النطاق (.org)", "rationale": "هذا النطاق للمنظمات غير الربحية.", "isCorrect": false } ] }
+        ]
+    };
+
+    let currentQuestions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const homeScreen = document.getElementById('home-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    
+    function startQuiz(lectureKey) {
+        currentQuestions = allQuestions[lectureKey];
+        currentQuestionIndex = 0;
+        score = 0;
+        
+        let title = "";
+        if(lectureKey === 'lec1') title = "المُحاضرة الأولى";
+        if(lectureKey === 'lec2') title = "المُحاضرة الثانية";
+        if(lectureKey === 'lec3') title = "المُحاضرة الثالثة";
+        
+        document.getElementById('lecture-title').innerText = title;
+        document.getElementById('score-counter').innerText = score;
+        
+        homeScreen.classList.add('hidden');
+        resultScreen.classList.add('hidden');
+        quizScreen.classList.remove('hidden');
+        
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        document.getElementById('feedback-container').classList.add('hidden');
+        document.getElementById('next-btn').classList.add('hidden');
+        
+        const qData = currentQuestions[currentQuestionIndex];
+        document.getElementById('question-counter').innerText = `${currentQuestionIndex + 1}/${currentQuestions.length}`;
+        document.getElementById('question-text').innerText = qData.question;
+        
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = ''; 
+        
+        let options = [...qData.answerOptions];
+        options.sort(() => Math.random() - 0.5);
+
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt.text;
+            btn.onclick = () => selectAnswer(btn, opt.isCorrect, opt.rationale, optionsContainer);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function selectAnswer(selectedBtn, isCorrect, rationale, container) {
+        const allButtons = container.querySelectorAll('.option-btn');
+        allButtons.forEach(btn => btn.disabled = true);
+
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+
+        feedbackContainer.classList.remove('hidden', 'success', 'error');
+
+        if (isCorrect) {
+            selectedBtn.classList.add('correct');
+            score++;
+            document.getElementById('score-counter').innerText = score;
+            feedbackContainer.classList.add('success');
+            feedbackTitle.innerText = 'إجابة صحيحة!';
+        } else {
+            selectedBtn.classList.add('wrong');
+            feedbackContainer.classList.add('error');
+            feedbackTitle.innerText = 'إجابة خاطئة!';
+            
+            allButtons.forEach(btn => {
+                const currentQOptions = currentQuestions[currentQuestionIndex].answerOptions;
+                const correctOptionText = currentQOptions.find(o => o.isCorrect).text;
+                if(btn.innerText === correctOptionText) {
+                    btn.classList.add('correct');
+                }
+            });
+        }
+
+        feedbackText.innerText = rationale;
+        
+        const nextBtn = document.getElementById('next-btn');
+        nextBtn.classList.remove('hidden');
+        
+        if (currentQuestionIndex === currentQuestions.length - 1) {
+            nextBtn.innerText = "إنهاء الإمتحان";
+        } else {
+            nextBtn.innerText = "السؤال التالي";
+        }
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < currentQuestions.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        quizScreen.classList.add('hidden');
+        resultScreen.classList.remove('hidden');
+        document.getElementById('final-score-text').innerText = `${score} / ${currentQuestions.length}`;
+    }
+
+    function goHome() {
+        quizScreen.classList.add('hidden');
+        resultScreen.classList.add('hidden');
+        homeScreen.classList.remove('hidden');
+    }
+</script>
+
+</body>
+</html>
